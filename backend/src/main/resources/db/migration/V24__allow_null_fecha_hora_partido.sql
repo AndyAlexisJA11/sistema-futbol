@@ -1,0 +1,2 @@
+ALTER TABLE partido
+MODIFY COLUMN fecha_hora DATETIME NULL;

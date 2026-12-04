@@ -27,18 +27,28 @@ public class Partido {
     @JoinColumn(name = "id_equipo_visitante", nullable = false)
     private Equipo equipoVisitante;
 
-    @Column(name = "fecha_hora", nullable = false)
+    @Column(name = "fecha_hora")
     private LocalDateTime fechaHora;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 20)
     private EstadoPartido estado;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fase", nullable = false, length = 20)
+    private FasePartido fase;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_encuentro", nullable = false, length = 20)
+    private TipoEncuentro tipoEncuentro;
+
     @Column(name = "goles_local")
     private Integer golesLocal;
 
     @Column(name = "goles_visitante")
     private Integer golesVisitante;
+
+
 
     public Partido(){}
 
@@ -90,6 +100,22 @@ public class Partido {
         this.estado = estado;
     }
 
+    public FasePartido getFase() {
+        return fase;
+    }
+
+    public void setFase(FasePartido fase) {
+        this.fase = fase;
+    }
+
+    public TipoEncuentro getTipoEncuentro() {
+        return tipoEncuentro;
+    }
+
+    public void setTipoEncuentro(TipoEncuentro tipoEncuentro) {
+        this.tipoEncuentro = tipoEncuentro;
+    }
+
     public Integer getGolesLocal() {
         return golesLocal;
     }
@@ -105,4 +131,6 @@ public class Partido {
     public void setGolesVisitante(Integer golesVisitante) {
         this.golesVisitante = golesVisitante;
     }
+
+
 }

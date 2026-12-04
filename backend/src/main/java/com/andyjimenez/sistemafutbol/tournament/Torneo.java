@@ -19,6 +19,12 @@ public class Torneo {
     @Column(name = "fecha_inicio", nullable = false)
     private LocalDate fechaInicio;
 
+    @Column(name = "cantidad_equipos", nullable = false)
+    private Integer cantidadEquipos;
+
+    @Column(name = "cantidad_vueltas", nullable = false)
+    private Integer cantidadVueltas;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 20)
     private EstadoTorneo estado;
@@ -57,6 +63,22 @@ public class Torneo {
         this.fechaInicio = fechaInicio;
     }
 
+    public Integer getCantidadEquipos() {
+        return cantidadEquipos;
+    }
+
+    public void setCantidadEquipos(Integer cantidadEquipos) {
+        this.cantidadEquipos = cantidadEquipos;
+    }
+
+    public Integer getCantidadVueltas() {
+        return cantidadVueltas;
+    }
+
+    public void setCantidadVueltas(Integer cantidadVueltas) {
+        this.cantidadVueltas = cantidadVueltas;
+    }
+
     public EstadoTorneo getEstado() {
         return estado;
     }
@@ -79,5 +101,18 @@ public class Torneo {
 
     public void setTemporada(Temporada temporada) {
         this.temporada = temporada;
+    }
+
+    public int calcularCantidadJornadas(){
+
+        int jornadasPorVuelta;
+
+        if (cantidadEquipos % 2 == 0){
+            jornadasPorVuelta = cantidadEquipos - 1;
+        }else {
+            jornadasPorVuelta = cantidadEquipos;
+        }
+
+        return jornadasPorVuelta * cantidadVueltas;
     }
 }

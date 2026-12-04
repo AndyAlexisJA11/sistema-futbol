@@ -1,6 +1,7 @@
 package com.andyjimenez.sistemafutbol.tournament.dto;
 
 import com.andyjimenez.sistemafutbol.tournament.EstadoTorneo;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,15 @@ public class TorneoRequest {
 
     @NotNull
     private LocalDate fechaInicio;
+
+    @NotNull
+    @Min(2)
+    private Integer cantidadEquipos;
+
+    @NotNull
+    @Min(1)
+    @Max(2)
+    private Integer cantidadVueltas;
 
     @NotNull
     private EstadoTorneo estado;
@@ -39,6 +49,22 @@ public class TorneoRequest {
 
     public void setFechaInicio(LocalDate fechaInicio) {
         this.fechaInicio = fechaInicio;
+    }
+
+    public Integer getCantidadEquipos() {
+        return cantidadEquipos;
+    }
+
+    public void setCantidadEquipos(Integer cantidadEquipos) {
+        this.cantidadEquipos = cantidadEquipos;
+    }
+
+    public Integer getCantidadVueltas() {
+        return cantidadVueltas;
+    }
+
+    public void setCantidadVueltas(Integer cantidadVueltas) {
+        this.cantidadVueltas = cantidadVueltas;
     }
 
     public EstadoTorneo getEstado() {

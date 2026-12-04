@@ -24,6 +24,9 @@ public class TorneoService {
                 torneo.getIdTorneo(),
                 torneo.getNombre(),
                 torneo.getFechaInicio(),
+                torneo.getCantidadEquipos(),
+                torneo.getCantidadVueltas(),
+                torneo.calcularCantidadJornadas(),
                 torneo.getEstado(),
                 torneo.getJornadaLimiteInscripcion(),
                 torneo.getTemporada().getIdTemporada()
@@ -43,6 +46,8 @@ public class TorneoService {
 
         torneo.setNombre(request.getNombre());
         torneo.setFechaInicio(request.getFechaInicio());
+        torneo.setCantidadEquipos(request.getCantidadEquipos());
+        torneo.setCantidadVueltas(request.getCantidadVueltas());
         torneo.setEstado(request.getEstado());
         torneo.setJornadaLimiteInscripcion(request.getJornadaLimiteInscripcion());
         torneo.setTemporada(temporada);
@@ -83,6 +88,8 @@ public class TorneoService {
 
         torneoExistente.setNombre(request.getNombre());
         torneoExistente.setFechaInicio(request.getFechaInicio());
+        torneoExistente.setCantidadEquipos(request.getCantidadEquipos());
+        torneoExistente.setCantidadVueltas(request.getCantidadVueltas());
         torneoExistente.setEstado(request.getEstado());
         torneoExistente.setJornadaLimiteInscripcion(request.getJornadaLimiteInscripcion());
         torneoExistente.setTemporada(temporada);
@@ -96,5 +103,7 @@ public class TorneoService {
         Torneo torneo = buscarTorneoPorId(id);
         torneoRepository.delete(torneo);
     }
+
+
 
 }

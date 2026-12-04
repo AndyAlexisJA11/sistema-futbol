@@ -5,14 +5,12 @@ import com.andyjimenez.sistemafutbol.match.Partido;
 import com.andyjimenez.sistemafutbol.match.PartidoRepository;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneo;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneoRepository;
+import com.andyjimenez.sistemafutbol.standings.dto.CruceCuartosResponse;
 import com.andyjimenez.sistemafutbol.standings.dto.PosicionResponse;
 import com.andyjimenez.sistemafutbol.team.Equipo;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class TablaPosicionesService {
@@ -133,5 +131,44 @@ public class TablaPosicionesService {
             this.nombreEquipo = nombreEquipo;
         }
     }
+
+    public List<PosicionResponse> obtenerClasificados(Long idTorneo){
+
+        return obtenerTabla(idTorneo)
+                .stream()
+                .limit(8)
+                .toList();
+    }
+
+    public List<CruceCuartosResponse> obtenerCrucesCuartos(Long idTorneo){
+        List<PosicionResponse> clasificados = obtenerClasificados(idTorneo);
+
+        if (clasificados.size() < 9){
+            throw  new IllegalStateException(
+                    "Se necesita a 8 equipos clasificados para generar cuartos de final"
+            );
+        }
+
+        List<CruceCuartosResponse> cruces = new ArrayList<>();
+
+        for (int i = 0; i < 4; i++){
+            PosicionResponse mejorClasificado = clasificados.get(i);
+            PosicionResponse peorClasificado = clasificados.get(7 - i);
+
+            cruces.add(
+                    new CruceCuartosResponse(
+                            i + 1,
+                            mejorClasificado.getIdEquipo(),
+                            mejorClasificado.getNombreEquipo(),
+                            8 - i,
+                            peorClasificado.getIdEquipo(),
+                            peorClasificado.getNombreEquipo()
+                    )
+            );
+        }
+
+        return cruces;
+    }
+
 
 }

@@ -9,14 +9,20 @@ public class TorneoResponse {
     private Long idTorneo;
     private String nombre;
     private LocalDate fechaInicio;
+    private Integer cantidadEquipos;
+    private Integer cantidadVueltas;
+    private Integer cantidadJornadas;
     private EstadoTorneo estado;
     private Integer jornadaLimiteInscripcion;
     private Long idTemporada;
 
-    public TorneoResponse(Long idTorneo, String nombre, LocalDate fechaInicio, EstadoTorneo estado, Integer jornadaLimiteInscripcion, Long idTemporada) {
+    public TorneoResponse(Long idTorneo, String nombre, LocalDate fechaInicio, Integer cantidadEquipos, Integer cantidadVueltas, Integer cantidadJornadas, EstadoTorneo estado, Integer jornadaLimiteInscripcion, Long idTemporada) {
         this.idTorneo = idTorneo;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
+        this.cantidadEquipos = cantidadEquipos;
+        this.cantidadVueltas = cantidadVueltas;
+        this.cantidadJornadas = cantidadJornadas;
         this.estado = estado;
         this.jornadaLimiteInscripcion = jornadaLimiteInscripcion;
         this.idTemporada = idTemporada;
@@ -32,6 +38,18 @@ public class TorneoResponse {
 
     public LocalDate getFechaInicio() {
         return fechaInicio;
+    }
+
+    public Integer getCantidadEquipos() {
+        return cantidadEquipos;
+    }
+
+    public Integer getCantidadVueltas() {
+        return cantidadVueltas;
+    }
+
+    public Integer getCantidadJornadas() {
+        return cantidadJornadas;
     }
 
     public EstadoTorneo getEstado() {

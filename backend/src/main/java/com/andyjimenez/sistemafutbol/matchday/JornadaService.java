@@ -1,5 +1,6 @@
 package com.andyjimenez.sistemafutbol.matchday;
 
+import com.andyjimenez.sistemafutbol.match.FasePartido;
 import com.andyjimenez.sistemafutbol.matchday.dto.JornadaRequest;
 import com.andyjimenez.sistemafutbol.matchday.dto.JornadaResponse;
 import com.andyjimenez.sistemafutbol.tournament.Torneo;
@@ -33,6 +34,7 @@ public class JornadaService {
         Jornada jornada = new Jornada();
 
         jornada.setNumero(request.getNumero());
+        jornada.setFase(FasePartido.FASE_REGULAR);
         jornada.setTorneo(torneo);
 
         Jornada jornadaGuardada = jornadaRepository.save(jornada);
@@ -44,6 +46,7 @@ public class JornadaService {
         return new JornadaResponse(
                 jornada.getIdJornada(),
                 jornada.getNumero(),
+                jornada.getFase(),
                 jornada.getTorneo().getIdTorneo()
         );
     }

@@ -10,4 +10,10 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
             Long idTorneo,
             EstadoPartido estado
     );
+
+    long countByJornada_Torneo_IdTorneoAndFaseAndEstadoNot(
+            Long idTorneo,
+            FasePartido fase,
+            EstadoPartido estado
+    );
 }

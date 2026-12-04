@@ -1,6 +1,8 @@
 package com.andyjimenez.sistemafutbol.match.dto;
 
 import com.andyjimenez.sistemafutbol.match.EstadoPartido;
+import com.andyjimenez.sistemafutbol.match.FasePartido;
+import com.andyjimenez.sistemafutbol.match.TipoEncuentro;
 
 import java.time.LocalDateTime;
 
@@ -11,12 +13,16 @@ public class PartidoResponse {
     private Long idEquipoVisitante;
     private LocalDateTime fechaHora;
     private EstadoPartido estado;
+    private FasePartido fase;
+    private TipoEncuentro tipoEncuentro;
     private Integer golesLocal;
     private Integer golesVisitante;
 
     public PartidoResponse(Long idPartido, Long idJornada,
                            Long idEquipoLocal, Long idEquipoVisitante,
                            LocalDateTime fechaHora, EstadoPartido estado,
+                           FasePartido fase,
+                           TipoEncuentro tipoEncuentro,
                            Integer golesLocal, Integer golesVisitante) {
         this.idPartido = idPartido;
         this.idJornada = idJornada;
@@ -24,6 +30,8 @@ public class PartidoResponse {
         this.idEquipoVisitante = idEquipoVisitante;
         this.fechaHora = fechaHora;
         this.estado = estado;
+        this.fase = fase;
+        this.tipoEncuentro = tipoEncuentro;
         this.golesLocal = golesLocal;
         this.golesVisitante = golesVisitante;
     }
@@ -50,6 +58,14 @@ public class PartidoResponse {
 
     public EstadoPartido getEstado() {
         return estado;
+    }
+
+    public FasePartido getFase() {
+        return fase;
+    }
+
+    public TipoEncuentro getTipoEncuentro() {
+        return tipoEncuentro;
     }
 
     public Integer getGolesLocal() {

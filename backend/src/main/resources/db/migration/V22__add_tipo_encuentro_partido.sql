@@ -1,0 +1,2 @@
+ALTER TABLE partido
+ADD COLUMN tipo_encuentro VARCHAR(20) NOT NULL DEFAULT 'UNICO';

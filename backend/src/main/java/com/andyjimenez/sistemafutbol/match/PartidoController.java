@@ -44,4 +44,10 @@ public class PartidoController {
     public PartidoResponse corregirResultado(@PathVariable Long id, @Valid @RequestBody CorreccionResultadoRequest request){
         return partidoService.corregirResultado(id, request);
     }
+
+    @PostMapping("/torneos/{idTorneo}/cuartos")
+    public List<PartidoResponse> generarCuartos(@PathVariable Long idTorneo){
+
+        return partidoService.generarCuartos(idTorneo);
+    }
 }
