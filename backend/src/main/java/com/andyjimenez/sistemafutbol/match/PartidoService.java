@@ -5,6 +5,7 @@ import com.andyjimenez.sistemafutbol.correction.CorreccionResultadoRepository;
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
 import com.andyjimenez.sistemafutbol.match.dto.PartidoRequest;
 import com.andyjimenez.sistemafutbol.match.dto.PartidoResponse;
+import com.andyjimenez.sistemafutbol.match.dto.ProgramarPartidoRequest;
 import com.andyjimenez.sistemafutbol.matchday.Jornada;
 import com.andyjimenez.sistemafutbol.matchday.JornadaRepository;
 import com.andyjimenez.sistemafutbol.matchday.JornadaService;
@@ -264,6 +265,47 @@ public class PartidoService {
                 .stream()
                 .map(this::convertirAResponse)
                 .toList();
+    }
+
+    public PartidoResponse programarPartido(
+            Long idPartido,
+            ProgramarPartidoRequest request) {
+
+        Partido partido = buscarPartidoPorId(idPartido);
+
+        if (partido.getEstado() == EstadoPartido.JUGADO){
+            throw new ProgramacionPartidoException(
+                    "No se puede modificar la programacion de un partido ya jugado"
+            );
+
+        }
+
+        boolean conflictoLocal = partidoRepository.existeConflictoHorario(
+                request.getFechaHora(),
+                idPartido,
+                partido.getEquipoLocal().getIdEquipo()
+        );
+
+        boolean conflictoVisitante = partidoRepository.existeConflictoHorario(
+                request.getFechaHora(),
+                idPartido,
+                partido.getEquipoVisitante().getIdEquipo()
+        );
+
+        if (conflictoLocal || conflictoVisitante){
+            throw new ProgramacionPartidoException(
+                    "Uno de los equipos ya tiene un partido programado en esa fecha y hora"
+            );
+        }
+
+        partido.setFechaHora(request.getFechaHora());
+
+
+        Partido partidoActualizado = partidoRepository.save(partido);
+
+        return convertirAResponse(partidoActualizado);
+
+
     }
 
 

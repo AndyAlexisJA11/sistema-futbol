@@ -1,7 +1,10 @@
 package com.andyjimenez.sistemafutbol.match;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PartidoRepository extends JpaRepository<Partido, Long> {
@@ -15,5 +18,21 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
             Long idTorneo,
             FasePartido fase,
             EstadoPartido estado
+    );
+
+    @Query("""
+    SELECT COUNT(p) > 0
+    FROM Partido p
+    WHERE p.fechaHora = :fechaHora
+      AND p.idPartido <> :idPartido
+      AND (
+            p.equipoLocal.idEquipo = :idEquipo
+         OR p.equipoVisitante.idEquipo = :idEquipo
+      )
+""")
+    boolean existeConflictoHorario(
+            @Param("fechaHora") LocalDateTime fechaHora,
+            @Param("idPartido") Long idPartido,
+            @Param("idEquipo") Long idEquipo
     );
 }

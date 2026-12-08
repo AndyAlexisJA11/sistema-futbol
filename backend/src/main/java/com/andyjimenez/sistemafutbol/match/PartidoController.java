@@ -3,6 +3,7 @@ package com.andyjimenez.sistemafutbol.match;
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
 import com.andyjimenez.sistemafutbol.match.dto.PartidoRequest;
 import com.andyjimenez.sistemafutbol.match.dto.PartidoResponse;
+import com.andyjimenez.sistemafutbol.match.dto.ProgramarPartidoRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -49,5 +50,14 @@ public class PartidoController {
     public List<PartidoResponse> generarCuartos(@PathVariable Long idTorneo){
 
         return partidoService.generarCuartos(idTorneo);
+    }
+
+    @PutMapping("/{idPartido}/programacion")
+    public PartidoResponse programarPartido(
+            @PathVariable Long idPartido,
+            @Valid @RequestBody ProgramarPartidoRequest request
+            ){
+
+        return partidoService.programarPartido(idPartido, request);
     }
 }

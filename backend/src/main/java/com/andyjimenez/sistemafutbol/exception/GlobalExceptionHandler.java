@@ -1,6 +1,7 @@
 package com.andyjimenez.sistemafutbol.exception;
 
 import com.andyjimenez.sistemafutbol.match.FaseFinalNoDisponibleException;
+import com.andyjimenez.sistemafutbol.match.ProgramacionPartidoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,8 +13,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FaseFinalNoDisponibleException.class)
     public ResponseEntity<String> manejarFaseFinalNoDisponible(
             FaseFinalNoDisponibleException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
 
-        System.out.println("Entro al global exception handler");
+    @ExceptionHandler(ProgramacionPartidoException.class)
+    public ResponseEntity<String> manejarProgramacionPartido(
+            ProgramacionPartidoException ex){
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
