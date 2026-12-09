@@ -15,15 +15,22 @@ public class PartidoResponse {
     private EstadoPartido estado;
     private FasePartido fase;
     private TipoEncuentro tipoEncuentro;
+    private Integer numeroLlave;
     private Integer golesLocal;
     private Integer golesVisitante;
+    private Boolean definidoPorPenales;
+    private Long idEquipoGanadorPenales;
 
     public PartidoResponse(Long idPartido, Long idJornada,
                            Long idEquipoLocal, Long idEquipoVisitante,
                            LocalDateTime fechaHora, EstadoPartido estado,
                            FasePartido fase,
                            TipoEncuentro tipoEncuentro,
-                           Integer golesLocal, Integer golesVisitante) {
+                           Integer numeroLlave,
+                           Integer golesLocal,
+                           Integer golesVisitante,
+                           Boolean definidoPorPenales,
+                           Long idEquipoGanadorPenales) {
         this.idPartido = idPartido;
         this.idJornada = idJornada;
         this.idEquipoLocal = idEquipoLocal;
@@ -32,8 +39,11 @@ public class PartidoResponse {
         this.estado = estado;
         this.fase = fase;
         this.tipoEncuentro = tipoEncuentro;
+        this.numeroLlave = numeroLlave;
         this.golesLocal = golesLocal;
         this.golesVisitante = golesVisitante;
+        this.definidoPorPenales = definidoPorPenales;
+        this.idEquipoGanadorPenales = idEquipoGanadorPenales;
     }
 
     public Long getIdPartido() {
@@ -68,11 +78,23 @@ public class PartidoResponse {
         return tipoEncuentro;
     }
 
+    public Integer getNumeroLlave() {
+        return numeroLlave;
+    }
+
     public Integer getGolesLocal() {
         return golesLocal;
     }
 
     public Integer getGolesVisitante() {
         return golesVisitante;
+    }
+
+    public Boolean getDefinidoPorPenales() {
+        return definidoPorPenales;
+    }
+
+    public Long getIdEquipoGanadorPenales() {
+        return idEquipoGanadorPenales;
     }
 }

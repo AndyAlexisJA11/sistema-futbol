@@ -1,9 +1,7 @@
 package com.andyjimenez.sistemafutbol.match;
 
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
-import com.andyjimenez.sistemafutbol.match.dto.PartidoRequest;
-import com.andyjimenez.sistemafutbol.match.dto.PartidoResponse;
-import com.andyjimenez.sistemafutbol.match.dto.ProgramarPartidoRequest;
+import com.andyjimenez.sistemafutbol.match.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -60,4 +58,23 @@ public class PartidoController {
 
         return partidoService.programarPartido(idPartido, request);
     }
+
+    @PutMapping("/{idPartido}/ganador-penales")
+    public PartidoResponse registrarPenales(
+            @PathVariable Long idPartido,
+            @Valid @RequestBody GanadorPenalesRequest request
+            ){
+
+        return partidoService.registrarGanadorPenales(idPartido, request);
+    }
+
+    @GetMapping("/torneos/{idTorneo}/cuartos/{numeroLlave}")
+    public LlaveResponse obtenerResultadoLlave(
+            @PathVariable Long idTorneo,
+            @PathVariable Integer numeroLlave
+    ){
+
+        return partidoService.obtenerResultadoLlave(idTorneo, numeroLlave);
+    }
+
 }

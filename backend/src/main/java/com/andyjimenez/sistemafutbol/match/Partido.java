@@ -42,11 +42,21 @@ public class Partido {
     @Column(name = "tipo_encuentro", nullable = false, length = 20)
     private TipoEncuentro tipoEncuentro;
 
+    @Column(name = "numero_llave")
+    private Integer numeroLlave;
+
     @Column(name = "goles_local")
     private Integer golesLocal;
 
     @Column(name = "goles_visitante")
     private Integer golesVisitante;
+
+    @Column(name = "definido_por_penales", nullable = false)
+    private Boolean definidoPorPenales = false;
+
+    @ManyToOne
+    @JoinColumn(name = "id_equipo_ganador_penales")
+    private Equipo equipoGanadorPenales;
 
 
 
@@ -116,6 +126,14 @@ public class Partido {
         this.tipoEncuentro = tipoEncuentro;
     }
 
+    public Integer getNumeroLlave() {
+        return numeroLlave;
+    }
+
+    public void setNumeroLlave(Integer numeroLlave) {
+        this.numeroLlave = numeroLlave;
+    }
+
     public Integer getGolesLocal() {
         return golesLocal;
     }
@@ -132,5 +150,19 @@ public class Partido {
         this.golesVisitante = golesVisitante;
     }
 
+    public Boolean getDefinidoPorPenales() {
+        return definidoPorPenales;
+    }
 
+    public void setDefinidoPorPenales(Boolean definidoPorPenales) {
+        this.definidoPorPenales = definidoPorPenales;
+    }
+
+    public Equipo getEquipoGanadorPenales() {
+        return equipoGanadorPenales;
+    }
+
+    public void setEquipoGanadorPenales(Equipo equipoGanadorPenales) {
+        this.equipoGanadorPenales = equipoGanadorPenales;
+    }
 }

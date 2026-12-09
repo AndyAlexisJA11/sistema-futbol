@@ -35,4 +35,10 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
             @Param("idPartido") Long idPartido,
             @Param("idEquipo") Long idEquipo
     );
+
+    List<Partido> findByJornada_Torneo_IdTorneoAndFaseAndNumeroLlave(
+            Long idTorneo,
+            FasePartido fase,
+            Integer numeroLlave
+    );
 }

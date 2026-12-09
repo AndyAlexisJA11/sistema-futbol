@@ -3,9 +3,7 @@ package com.andyjimenez.sistemafutbol.match;
 import com.andyjimenez.sistemafutbol.correction.CorreccionResultado;
 import com.andyjimenez.sistemafutbol.correction.CorreccionResultadoRepository;
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
-import com.andyjimenez.sistemafutbol.match.dto.PartidoRequest;
-import com.andyjimenez.sistemafutbol.match.dto.PartidoResponse;
-import com.andyjimenez.sistemafutbol.match.dto.ProgramarPartidoRequest;
+import com.andyjimenez.sistemafutbol.match.dto.*;
 import com.andyjimenez.sistemafutbol.matchday.Jornada;
 import com.andyjimenez.sistemafutbol.matchday.JornadaRepository;
 import com.andyjimenez.sistemafutbol.matchday.JornadaService;
@@ -107,8 +105,13 @@ public class PartidoService {
                 partido.getEstado(),
                 partido.getFase(),
                 partido.getTipoEncuentro(),
+                partido.getNumeroLlave(),
                 partido.getGolesLocal(),
-                partido.getGolesVisitante());
+                partido.getGolesVisitante(),
+                partido.getDefinidoPorPenales(),
+                partido.getEquipoGanadorPenales() != null
+                        ? partido.getEquipoGanadorPenales().getIdEquipo()
+                        : null);
     }
 
     public List<PartidoResponse> listarTodos(){
@@ -232,6 +235,8 @@ public class PartidoService {
 
         for (int i = 0; i < 4; i++) {
 
+            int numeroLlave = i + 1;
+
             PosicionResponse mejor = clasificados.get(i);
             PosicionResponse peor = clasificados.get(7 - i);
 
@@ -248,6 +253,7 @@ public class PartidoService {
             ida.setEstado(EstadoPartido.PROGRAMADO);
             ida.setFase(FasePartido.CUARTOS);
             ida.setTipoEncuentro(TipoEncuentro.IDA);
+            ida.setNumeroLlave(numeroLlave);
 
             Partido vuelta = new Partido();
             vuelta.setJornada(jornadaVuelta);
@@ -256,6 +262,8 @@ public class PartidoService {
             vuelta.setEstado(EstadoPartido.PROGRAMADO);
             vuelta.setFase(FasePartido.CUARTOS);
             vuelta.setTipoEncuentro(TipoEncuentro.VUELTA);
+            vuelta.setNumeroLlave(numeroLlave);
+
 
             partidos.add(ida);
             partidos.add(vuelta);
@@ -308,6 +316,129 @@ public class PartidoService {
 
     }
 
+    public LlaveResponse obtenerResultadoLlave(Long idTorneo,
+                                               Integer numeroLlave) {
+
+        List<Partido> partidos = partidoRepository
+                .findByJornada_Torneo_IdTorneoAndFaseAndNumeroLlave(
+                        idTorneo,
+                        FasePartido.CUARTOS,
+                        numeroLlave
+                );
+
+        if (partidos.size() != 2) {
+            throw new FaseFinalNoDisponibleException(
+                    "La llave no tiene los dos partidos requeridos"
+            );
+        }
+
+        Partido ida = partidos.stream()
+                .filter(p -> p.getTipoEncuentro() == TipoEncuentro.IDA)
+                .findFirst()
+                .orElseThrow(() -> new FaseFinalNoDisponibleException(
+                        "No existe el partido de id"
+                ));
+
+        Partido vuelta = partidos.stream()
+                .filter(p -> p.getTipoEncuentro() == TipoEncuentro.VUELTA)
+                .findFirst()
+                .orElseThrow(() -> new FaseFinalNoDisponibleException(
+                        "No existe el partido de vuelta"
+                ));
+
+        if (ida.getEstado() != EstadoPartido.JUGADO || vuelta.getEstado() != EstadoPartido.JUGADO) {
+
+            throw new FaseFinalNoDisponibleException(
+                    "La llave todavia no ha finalizado"
+            );
+        }
+
+        Equipo equipo1 = ida.getEquipoLocal();
+        Equipo equipo2 = ida.getEquipoVisitante();
+
+        int golesEquipo1 = ida.getGolesLocal() + vuelta.getGolesVisitante();
+        int golesEquipo2 = ida.getGolesVisitante() + vuelta.getGolesLocal();
+
+
+
+        Long idEquipoGanador = null;
+        String nombreEquipoGanador = null;
+
+        if (golesEquipo1 > golesEquipo2){
+            idEquipoGanador = equipo1.getIdEquipo();
+            nombreEquipoGanador = equipo1.getNombre();
+        } else if (golesEquipo2 > golesEquipo1) {
+            idEquipoGanador = equipo2.getIdEquipo();
+            nombreEquipoGanador = equipo2.getNombre();
+        }else {
+            if (Boolean.TRUE.equals(vuelta.getDefinidoPorPenales()) && vuelta.getEquipoGanadorPenales() != null){
+                idEquipoGanador = vuelta.getEquipoGanadorPenales().getIdEquipo();
+
+                nombreEquipoGanador = vuelta.getEquipoGanadorPenales().getNombre();
+            }
+        }
+
+        return new LlaveResponse(
+                numeroLlave,
+                equipo1.getIdEquipo(),
+                equipo1.getNombre(),
+                equipo2.getIdEquipo(),
+                equipo2.getNombre(),
+                golesEquipo1,
+                golesEquipo2,
+                idEquipoGanador,
+                nombreEquipoGanador
+                );
+    }
+
+    public PartidoResponse registrarGanadorPenales(Long idPartido,
+                                                   GanadorPenalesRequest request){
+
+        Partido partido = buscarPartidoPorId(idPartido);
+
+        if (partido.getTipoEncuentro() != TipoEncuentro.VUELTA){
+            throw new FaseFinalNoDisponibleException(
+                    "El ganador por penales solo puede registrarse en el partido de vuelta"
+            );
+        }
+
+        Equipo equipoGanador = equipoService.buscarEquipoPorId(request.getIdEquipoGanador());
+
+        boolean perteneceAlPartido = partido.getEquipoLocal().getIdEquipo().equals(equipoGanador.getIdEquipo()) || partido.getEquipoVisitante().getIdEquipo()
+                .equals(equipoGanador.getIdEquipo());
+
+        if (!perteneceAlPartido){
+            throw new FaseFinalNoDisponibleException(
+                    "El equipo ganador por penales no pertenece a esta llave"
+            );
+        }
+
+        if (partido.getEstado() != EstadoPartido.JUGADO){
+            throw new FaseFinalNoDisponibleException(
+                    "No se puede registrar un ganador por penales si el partido no ha sido jugado"
+            );
+        }
+
+        LlaveResponse llave = obtenerResultadoLlave(
+                partido.getJornada().getTorneo().getIdTorneo(),
+                partido.getNumeroLlave()
+        );
+
+        if (!llave.getGolesEquipo1().equals(llave.getGolesEquipo2())){
+            throw new FaseFinalNoDisponibleException(
+                    "Solo se puede registrar ganador por penales si el marcador global esta empatado"
+            );
+        }
+
+        partido.setDefinidoPorPenales(true);
+        partido.setEquipoGanadorPenales(equipoGanador);
+
+        Partido partidoActualizado = partidoRepository.save(partido);
+
+        return convertirAResponse(partidoActualizado);
+
+
+    }
 
 
 
