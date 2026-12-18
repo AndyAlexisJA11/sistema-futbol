@@ -1,6 +1,7 @@
 package com.andyjimenez.sistemafutbol.standings;
 
 import com.andyjimenez.sistemafutbol.match.EstadoPartido;
+import com.andyjimenez.sistemafutbol.match.FasePartido;
 import com.andyjimenez.sistemafutbol.match.Partido;
 import com.andyjimenez.sistemafutbol.match.PartidoRepository;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneo;
@@ -27,7 +28,7 @@ public class TablaPosicionesService {
     public List<PosicionResponse> obtenerTabla(Long idTorneo){
         List<ParticipacionTorneo> participaciones = participacionTorneoRepository.findByTorneo_IdTorneo(idTorneo);
 
-        List<Partido> partidosJugados = partidoRepository.findByJornada_Torneo_IdTorneoAndEstado(idTorneo, EstadoPartido.JUGADO);
+        List<Partido> partidosJugados = partidoRepository.findByJornada_Torneo_IdTorneoAndEstadoAndFase(idTorneo, EstadoPartido.JUGADO, FasePartido.FASE_REGULAR);
 
         Map<Long, PosicionTemporal> tabla = new HashMap<>();
 
@@ -143,7 +144,7 @@ public class TablaPosicionesService {
     public List<CruceCuartosResponse> obtenerCrucesCuartos(Long idTorneo){
         List<PosicionResponse> clasificados = obtenerClasificados(idTorneo);
 
-        if (clasificados.size() < 9){
+        if (clasificados.size() < 8){
             throw  new IllegalStateException(
                     "Se necesita a 8 equipos clasificados para generar cuartos de final"
             );
@@ -170,5 +171,19 @@ public class TablaPosicionesService {
         return cruces;
     }
 
+    public int obtenerPosicioEquipo(Long idTorneo, Long idEquipo){
+        List<PosicionResponse> tabla = obtenerTabla(idTorneo);
+
+        for (int i = 0; i < tabla.size(); i++){
+
+            if (tabla.get(i).getIdEquipo().equals(idEquipo)){
+                return i + 1;
+            }
+        }
+
+        throw new IllegalStateException(
+                "El equipo no se encuentra en la tabla del torneo"
+        );
+    }
 
 }

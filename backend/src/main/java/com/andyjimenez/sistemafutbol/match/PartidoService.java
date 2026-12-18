@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -317,12 +318,13 @@ public class PartidoService {
     }
 
     public LlaveResponse obtenerResultadoLlave(Long idTorneo,
+                                               FasePartido fase,
                                                Integer numeroLlave) {
 
         List<Partido> partidos = partidoRepository
                 .findByJornada_Torneo_IdTorneoAndFaseAndNumeroLlave(
                         idTorneo,
-                        FasePartido.CUARTOS,
+                        fase,
                         numeroLlave
                 );
 
@@ -421,6 +423,7 @@ public class PartidoService {
 
         LlaveResponse llave = obtenerResultadoLlave(
                 partido.getJornada().getTorneo().getIdTorneo(),
+                partido.getFase(),
                 partido.getNumeroLlave()
         );
 
@@ -436,6 +439,206 @@ public class PartidoService {
         Partido partidoActualizado = partidoRepository.save(partido);
 
         return convertirAResponse(partidoActualizado);
+
+
+    }
+
+    @Transactional
+    public List<PartidoResponse> generarSemifinales(Long idTorneo){
+
+        if (jornadaRepository.existsByTorneo_IdTorneoAndFase(
+                idTorneo,
+                FasePartido.SEMIFINAL
+        )){
+            throw new FaseFinalNoDisponibleException(
+                    "Las semifinales ya fueron generadas para este torneo"
+            );
+        }
+
+        LlaveResponse llave1 = obtenerResultadoLlave(idTorneo, FasePartido.CUARTOS, 1);
+        LlaveResponse llave2 = obtenerResultadoLlave(idTorneo, FasePartido.CUARTOS, 2);
+        LlaveResponse llave3 = obtenerResultadoLlave(idTorneo, FasePartido.CUARTOS, 3);
+        LlaveResponse llave4 = obtenerResultadoLlave(idTorneo, FasePartido.CUARTOS, 4);
+
+        if (llave1.getIdEquipoGanador() == null
+                || llave2.getIdEquipoGanador() == null
+                || llave3.getIdEquipoGanador() == null
+                || llave4.getIdEquipoGanador() == null) {
+            throw new FaseFinalNoDisponibleException(
+                    "Todas las llaves de cuartos deben tener un ganador antes de generar semifinales"
+            );
+        }
+
+        List<Equipo> semifinalistas = new ArrayList<>();
+
+        semifinalistas.add(
+                equipoService.buscarEquipoPorId(llave1.getIdEquipoGanador())
+        );
+
+        semifinalistas.add(
+                equipoService.buscarEquipoPorId(llave2.getIdEquipoGanador())
+        );
+
+        semifinalistas.add(
+                equipoService.buscarEquipoPorId(llave3.getIdEquipoGanador())
+        );
+
+        semifinalistas.add(
+                equipoService.buscarEquipoPorId(llave4.getIdEquipoGanador())
+        );
+
+        semifinalistas.sort(
+                Comparator.comparingInt(
+                        equipo -> tablaPosicionesService.obtenerPosicioEquipo(
+                                idTorneo,
+                                equipo.getIdEquipo()
+                        )
+                )
+        );
+
+        Equipo semifinal1Mejor = semifinalistas.get(0);
+        Equipo semifinal1Peor = semifinalistas.get(3);
+
+        Equipo semifinal2Mejor = semifinalistas.get(1);
+        Equipo semifinal2Peor = semifinalistas.get(2);
+
+        Torneo torneo = torneoService.buscarTorneoPorId(idTorneo);
+
+        int ultimaJornadaRegular = torneo.calcularCantidadJornadas();
+
+        Jornada jornadaIda = new Jornada();
+        jornadaIda.setNumero(ultimaJornadaRegular + 3);
+        jornadaIda.setTorneo(torneo);
+        jornadaIda.setFase(FasePartido.SEMIFINAL);
+
+        Jornada jornadaVuelta = new Jornada();
+        jornadaVuelta.setNumero(ultimaJornadaRegular + 4);
+        jornadaVuelta.setTorneo(torneo);
+        jornadaVuelta.setFase(FasePartido.SEMIFINAL);
+
+        jornadaIda = jornadaRepository.save(jornadaIda);
+        jornadaVuelta = jornadaRepository.save(jornadaVuelta);
+
+        List<Partido> partidos = new ArrayList<>();
+
+        Partido semifinal1Ida = new Partido();
+
+        semifinal1Ida.setJornada(jornadaIda);
+        semifinal1Ida.setEquipoLocal(semifinal1Peor);
+        semifinal1Ida.setEquipoVisitante(semifinal1Mejor);
+        semifinal1Ida.setEstado(EstadoPartido.PROGRAMADO);
+        semifinal1Ida.setFase(FasePartido.SEMIFINAL);
+        semifinal1Ida.setTipoEncuentro(TipoEncuentro.IDA);
+        semifinal1Ida.setNumeroLlave(1);
+
+        Partido semifinal1Vuelta = new Partido();
+
+        semifinal1Vuelta.setJornada(jornadaVuelta);
+        semifinal1Vuelta.setEquipoLocal(semifinal1Mejor);
+        semifinal1Vuelta.setEquipoVisitante(semifinal1Peor);
+        semifinal1Vuelta.setEstado(EstadoPartido.PROGRAMADO);
+        semifinal1Vuelta.setFase(FasePartido.SEMIFINAL);
+        semifinal1Vuelta.setTipoEncuentro(TipoEncuentro.VUELTA);
+        semifinal1Vuelta.setNumeroLlave(1);
+
+        partidos.add(semifinal1Ida);
+        partidos.add(semifinal1Vuelta);
+
+        Partido semifinal2Ida = new Partido();
+
+        semifinal2Ida.setJornada(jornadaIda);
+        semifinal2Ida.setEquipoLocal(semifinal2Peor);
+        semifinal2Ida.setEquipoVisitante(semifinal2Mejor);
+        semifinal2Ida.setEstado(EstadoPartido.PROGRAMADO);
+        semifinal2Ida.setFase(FasePartido.SEMIFINAL);
+        semifinal2Ida.setTipoEncuentro(TipoEncuentro.IDA);
+        semifinal2Ida.setNumeroLlave(2);
+
+        Partido semifinal2Vuelta = new Partido();
+
+        semifinal2Vuelta.setJornada(jornadaVuelta);
+        semifinal2Vuelta.setEquipoLocal(semifinal2Mejor);
+        semifinal2Vuelta.setEquipoVisitante(semifinal2Peor);
+        semifinal2Vuelta.setEstado(EstadoPartido.PROGRAMADO);
+        semifinal2Vuelta.setFase(FasePartido.SEMIFINAL);
+        semifinal2Vuelta.setTipoEncuentro(TipoEncuentro.VUELTA);
+        semifinal2Vuelta.setNumeroLlave(2);
+
+        partidos.add(semifinal2Ida);
+        partidos.add(semifinal2Vuelta);
+
+
+        return partidoRepository.saveAll(partidos)
+                .stream()
+                .map(this::convertirAResponse)
+                .toList();
+    }
+
+    @Transactional
+    public PartidoResponse generarFinal(Long idTorneo){
+
+        if (jornadaRepository.existsByTorneo_IdTorneoAndFase(
+                idTorneo,
+                FasePartido.FINAL
+        )){
+            throw new FaseFinalNoDisponibleException(
+                    "La final ya fue generada para este torneo"
+            );
+        }
+
+        LlaveResponse semifinal1 = obtenerResultadoLlave(
+                idTorneo,
+                FasePartido.SEMIFINAL,
+                1
+        );
+
+        LlaveResponse semifinal2 = obtenerResultadoLlave(
+                idTorneo,
+                FasePartido.SEMIFINAL,
+                2
+        );
+
+        if (semifinal1.getIdEquipoGanador() == null || semifinal2.getIdEquipoGanador() == null) {
+
+            throw new FaseFinalNoDisponibleException(
+                    "Las dos semifinales deben tener un ganador antes de generar la final"
+            );
+        }
+
+        Equipo finalista1 = equipoService.buscarEquipoPorId(
+                semifinal1.getIdEquipoGanador()
+        );
+
+        Equipo finalista2 = equipoService.buscarEquipoPorId(
+                semifinal2.getIdEquipoGanador()
+        );
+
+        Torneo torneo = torneoService.buscarTorneoPorId(idTorneo);
+
+        int ultimaJornadaRegular = torneo.calcularCantidadJornadas();
+
+        Jornada jornadaFinal = new Jornada();
+
+        jornadaFinal.setNumero(ultimaJornadaRegular + 5);
+        jornadaFinal.setTorneo(torneo);
+        jornadaFinal.setFase(FasePartido.FINAL);
+
+        jornadaFinal = jornadaRepository.save(jornadaFinal);
+
+        Partido finalPartido = new Partido();
+
+        finalPartido.setJornada(jornadaFinal);
+        finalPartido.setEquipoLocal(finalista1);
+        finalPartido.setEquipoVisitante(finalista2);
+        finalPartido.setEstado(EstadoPartido.PROGRAMADO);
+        finalPartido.setFase(FasePartido.FINAL);
+        finalPartido.setTipoEncuentro(TipoEncuentro.UNICO);
+        finalPartido.setNumeroLlave(1);
+
+        Partido partidoGuardado = partidoRepository.save(finalPartido);
+
+        return convertirAResponse(partidoGuardado);
+
 
 
     }

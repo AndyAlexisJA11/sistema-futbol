@@ -41,4 +41,12 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
             FasePartido fase,
             Integer numeroLlave
     );
+
+    List<Partido> findByJornada_Torneo_IdTorneoAndEstadoAndFase(
+            Long idTorneo,
+            EstadoPartido estado,
+            FasePartido fase
+    );
+
+
 }

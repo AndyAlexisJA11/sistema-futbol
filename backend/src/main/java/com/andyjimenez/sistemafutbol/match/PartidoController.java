@@ -74,7 +74,27 @@ public class PartidoController {
             @PathVariable Integer numeroLlave
     ){
 
-        return partidoService.obtenerResultadoLlave(idTorneo, numeroLlave);
+        return partidoService.obtenerResultadoLlave(idTorneo, FasePartido.CUARTOS, numeroLlave);
+    }
+
+    @PostMapping("/torneos/{idTorneo}/semifinales")
+    public List<PartidoResponse> generarSemifinales(
+            @PathVariable Long idTorneo){
+        return partidoService.generarSemifinales(idTorneo);
+    }
+
+    @GetMapping("/torneos/{idTorneo}/semifinales/{numeroLlave}")
+    public LlaveResponse obtenerResultadosSemifinal(@PathVariable Long idTorneo, @PathVariable Integer numeroLlave){
+        return partidoService.obtenerResultadoLlave(
+                idTorneo,
+                FasePartido.SEMIFINAL,
+                numeroLlave);
+    }
+
+    @PostMapping("/torneos/{idTorneo}/final")
+    public PartidoResponse generarFinal(@PathVariable Long idTorneo){
+
+        return partidoService.generarFinal(idTorneo);
     }
 
 }
