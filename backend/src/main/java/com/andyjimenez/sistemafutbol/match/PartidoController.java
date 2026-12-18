@@ -97,4 +97,16 @@ public class PartidoController {
         return partidoService.generarFinal(idTorneo);
     }
 
+    @GetMapping("torneos/{idTorneo}/final")
+    public PartidoResponse obtenerFinal(@PathVariable Long idTorneo){
+
+        return partidoService.obtenerFinal(idTorneo);
+    }
+
+    @GetMapping("/torneos/{idTorneo}/campeon")
+    public CampeonResponse obtenerCampeon(@PathVariable Long idTorneo){
+
+        return partidoService.obtenerCampeon(idTorneo);
+    }
+
 }

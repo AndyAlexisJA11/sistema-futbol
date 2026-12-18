@@ -398,9 +398,16 @@ public class PartidoService {
 
         Partido partido = buscarPartidoPorId(idPartido);
 
-        if (partido.getTipoEncuentro() != TipoEncuentro.VUELTA){
+        boolean esVueltaEliminatoria =
+                partido.getTipoEncuentro() == TipoEncuentro.VUELTA;
+
+        boolean esFinal =
+                partido.getFase() == FasePartido.FINAL
+                && partido.getTipoEncuentro() == TipoEncuentro.UNICO;
+
+        if (!esVueltaEliminatoria && !esFinal){
             throw new FaseFinalNoDisponibleException(
-                    "El ganador por penales solo puede registrarse en el partido de vuelta"
+                    "El ganador por penales solo puede registrarse en una vuelta elimanatoria o en la final"
             );
         }
 
@@ -421,17 +428,26 @@ public class PartidoService {
             );
         }
 
-        LlaveResponse llave = obtenerResultadoLlave(
-                partido.getJornada().getTorneo().getIdTorneo(),
-                partido.getFase(),
-                partido.getNumeroLlave()
-        );
+       if (partido.getFase() == FasePartido.FINAL){
 
-        if (!llave.getGolesEquipo1().equals(llave.getGolesEquipo2())){
-            throw new FaseFinalNoDisponibleException(
-                    "Solo se puede registrar ganador por penales si el marcador global esta empatado"
-            );
-        }
+           if (!partido.getGolesLocal().equals(partido.getGolesVisitante())){
+               throw new FaseFinalNoDisponibleException(
+                       "Solo se puede registrar ganador por penales si la final termino empatada"
+               );
+           }
+       }else {
+           LlaveResponse llave = obtenerResultadoLlave(
+                   partido.getJornada().getTorneo().getIdTorneo(),
+                   partido.getFase(),
+                   partido.getNumeroLlave()
+           );
+
+           if (!llave.getGolesEquipo1().equals(llave.getGolesEquipo2())){
+               throw new FaseFinalNoDisponibleException(
+                       "Solo se puede registrar ganador por penales si el marcador global esta empatado"
+               );
+           }
+       }
 
         partido.setDefinidoPorPenales(true);
         partido.setEquipoGanadorPenales(equipoGanador);
@@ -639,8 +655,71 @@ public class PartidoService {
 
         return convertirAResponse(partidoGuardado);
 
+    }
 
+    public PartidoResponse obtenerFinal(Long idTorneo){
 
+        List<Partido> partidos = partidoRepository
+                .findByJornada_Torneo_IdTorneoAndFase(
+                        idTorneo,
+                        FasePartido.FINAL
+                );
+
+        if (partidos.size() != 1){
+            throw new FaseFinalNoDisponibleException(
+                    "No existe una final valdia para este torneo"
+            );
+        }
+        return convertirAResponse(partidos.get(0));
+    }
+
+    public CampeonResponse obtenerCampeon(Long idTorneo){
+
+        List<Partido> partidos = partidoRepository
+                .findByJornada_Torneo_IdTorneoAndFase(
+                        idTorneo,
+                        FasePartido.FINAL
+                );
+
+        if (partidos.size() != 1){
+            throw new FaseFinalNoDisponibleException(
+                    "No existe una final valida para este torneo"
+            );
+        }
+
+        Partido finalPartido = partidos.get(0);
+
+        if (finalPartido.getEstado() != EstadoPartido.JUGADO){
+            throw new FaseFinalNoDisponibleException(
+                    "La final todavia no ha sido jugada"
+            );
+        }
+
+        Equipo campeon;
+
+        if (finalPartido.getGolesLocal() > finalPartido.getGolesVisitante()){
+
+            campeon = finalPartido.getEquipoLocal();
+
+        } else if (finalPartido.getGolesVisitante() > finalPartido.getGolesLocal()) {
+
+            campeon = finalPartido.getEquipoVisitante();
+
+        }else {
+            if (!Boolean.TRUE.equals(finalPartido.getDefinidoPorPenales()) || finalPartido.getEquipoGanadorPenales() == null){
+
+                throw new FaseFinalNoDisponibleException(
+                        "La final termino empatada y todavia no se ha registrado el ganador en penales"
+                );
+            }
+
+            campeon = finalPartido.getEquipoGanadorPenales();
+        }
+
+        return new  CampeonResponse(
+                campeon.getIdEquipo(),
+                campeon.getNombre()
+        );
     }
 
 
