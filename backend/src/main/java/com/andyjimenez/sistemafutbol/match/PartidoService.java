@@ -151,10 +151,13 @@ public class PartidoService {
         return convertirAResponse(partidoActualizado);
     }
 
-    public PartidoResponse corregirResultado(Long id, CorreccionResultadoRequest resultadoRequest){
+    public PartidoResponse corregirResultado(
+            Long id,
+            CorreccionResultadoRequest resultadoRequest) {
+
         Partido partido = buscarPartidoPorId(id);
 
-        if (partido.getEstado() != EstadoPartido.JUGADO){
+        if (partido.getEstado() != EstadoPartido.JUGADO) {
             throw new EstadoPartidoInvalidoException(
                     "Solo se puede corregir el resultado de un partido JUGADO"
             );
@@ -170,16 +173,71 @@ public class PartidoService {
         correccion.setMotivo(resultadoRequest.getMotivo());
         correccion.setFechaCorreccion(LocalDateTime.now());
 
-
         correccionResultadoRepository.save(correccion);
 
         partido.setGolesLocal(resultadoRequest.getGolesLocal());
         partido.setGolesVisitante(resultadoRequest.getGolesVisitante());
 
+        // Si es FINAL, basta revisar el resultado del partido único
+        if (partido.getFase() == FasePartido.FINAL
+                && !resultadoRequest.getGolesLocal()
+                .equals(resultadoRequest.getGolesVisitante())) {
+
+            partido.setDefinidoPorPenales(false);
+            partido.setEquipoGanadorPenales(null);
+        }
+
         Partido partidoActualizado = partidoRepository.save(partido);
+
+        // Si es CUARTOS o SEMIFINAL, hay que revisar el marcador GLOBAL
+        if (partido.getFase() == FasePartido.CUARTOS
+                || partido.getFase() == FasePartido.SEMIFINAL) {
+
+            List<Partido> partidosLlave =
+                    partidoRepository
+                            .findByJornada_Torneo_IdTorneoAndFaseAndNumeroLlave(
+                                    partido.getJornada()
+                                            .getTorneo()
+                                            .getIdTorneo(),
+                                    partido.getFase(),
+                                    partido.getNumeroLlave()
+                            );
+
+            Partido ida = partidosLlave.stream()
+                    .filter(p -> p.getTipoEncuentro() == TipoEncuentro.IDA)
+                    .findFirst()
+                    .orElse(null);
+
+            Partido vuelta = partidosLlave.stream()
+                    .filter(p -> p.getTipoEncuentro() == TipoEncuentro.VUELTA)
+                    .findFirst()
+                    .orElse(null);
+
+            if (ida != null
+                    && vuelta != null
+                    && ida.getEstado() == EstadoPartido.JUGADO
+                    && vuelta.getEstado() == EstadoPartido.JUGADO) {
+
+                int golesEquipo1 =
+                        ida.getGolesLocal()
+                                + vuelta.getGolesVisitante();
+
+                int golesEquipo2 =
+                        ida.getGolesVisitante()
+                                + vuelta.getGolesLocal();
+
+                if (golesEquipo1 != golesEquipo2) {
+                    vuelta.setDefinidoPorPenales(false);
+                    vuelta.setEquipoGanadorPenales(null);
+
+                    partidoRepository.save(vuelta);
+                }
+            }
+        }
 
         return convertirAResponse(partidoActualizado);
     }
+
 
     @Transactional
     public List<PartidoResponse> generarCuartos(Long idTorneo) {
