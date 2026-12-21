@@ -28,4 +28,9 @@ public interface GolRepository extends JpaRepository<Gol, Long> {
     List<GoleadorResponse> obtenerGoleadoresPorTorneo(
             @Param("idTorneo") Long idTorneo
     );
+
+    long countByPartido_IdPartidoAndEquipo_IdEquipo(
+            Long idPartido,
+            Long idEquipo
+    );
 }

@@ -1,5 +1,6 @@
 package com.andyjimenez.sistemafutbol.exception;
 
+import com.andyjimenez.sistemafutbol.gol.LimiteGolesPartidoException;
 import com.andyjimenez.sistemafutbol.match.FaseFinalNoDisponibleException;
 import com.andyjimenez.sistemafutbol.match.ProgramacionPartidoException;
 import org.springframework.http.HttpStatus;
@@ -26,4 +27,14 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
     }
+
+    @ExceptionHandler(LimiteGolesPartidoException.class)
+    public ResponseEntity<String> manejarLimiteGolesPartido(
+            LimiteGolesPartidoException ex
+    ){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
 }

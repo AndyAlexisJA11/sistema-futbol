@@ -3,6 +3,7 @@ package com.andyjimenez.sistemafutbol.match;
 import com.andyjimenez.sistemafutbol.correction.CorreccionResultado;
 import com.andyjimenez.sistemafutbol.correction.CorreccionResultadoRepository;
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
+import com.andyjimenez.sistemafutbol.gol.GolRepository;
 import com.andyjimenez.sistemafutbol.match.dto.*;
 import com.andyjimenez.sistemafutbol.matchday.Jornada;
 import com.andyjimenez.sistemafutbol.matchday.JornadaRepository;
@@ -34,6 +35,7 @@ public class PartidoService {
     private final TablaPosicionesService tablaPosicionesService;
     private final JornadaRepository jornadaRepository;
     private final TorneoService torneoService;
+    private final GolRepository golRepository;
 
 
     public PartidoService(PartidoRepository partidoRepository,
@@ -44,7 +46,8 @@ public class PartidoService {
                           SancionService sancionService,
                           TablaPosicionesService tablaPosicionesService,
                           JornadaRepository jornadaRepository,
-                          TorneoService torneoService) {
+                          TorneoService torneoService,
+                          GolRepository golRepository) {
         this.partidoRepository = partidoRepository;
         this.jornadaService = jornadaService;
         this.equipoService = equipoService;
@@ -54,6 +57,7 @@ public class PartidoService {
         this.tablaPosicionesService = tablaPosicionesService;
         this.jornadaRepository = jornadaRepository;
         this.torneoService = torneoService;
+        this.golRepository = golRepository;
     }
 
     public PartidoResponse guardar(PartidoRequest request){
@@ -112,7 +116,8 @@ public class PartidoService {
                 partido.getDefinidoPorPenales(),
                 partido.getEquipoGanadorPenales() != null
                         ? partido.getEquipoGanadorPenales().getIdEquipo()
-                        : null);
+                        : null,
+                partido.getReporteCerrado());
     }
 
     public List<PartidoResponse> listarTodos(){
@@ -780,6 +785,42 @@ public class PartidoService {
         );
     }
 
+    public PartidoResponse cerrarReporte(Long idPartido){
+
+        Partido partido = buscarPartidoPorId(idPartido);
+
+        if (partido.getEstado() != EstadoPartido.JUGADO){
+
+            throw new EstadoPartidoInvalidoException(
+                    "Solo se puede cerrar el reporte de un partido JUGADO"
+            );
+        }
+
+        long golesResgistradosLocal = golRepository
+                .countByPartido_IdPartidoAndEquipo_IdEquipo(
+                        partido.getIdPartido(),
+                        partido.getEquipoLocal().getIdEquipo()
+                );
+
+        long golesRegistradosVisitante = golRepository
+                .countByPartido_IdPartidoAndEquipo_IdEquipo(
+                        partido.getIdPartido(),
+                        partido.getEquipoVisitante().getIdEquipo()
+                );
+
+        if (golesResgistradosLocal != partido.getGolesLocal() || golesRegistradosVisitante != partido.getGolesVisitante()){
+
+            throw new FaseFinalNoDisponibleException(
+                    "No se puede cerrar el reporte porque los goles registrados no coinciden cone l marcador final"
+            );
+        }
+
+        partido.setReporteCerrado(true);
+
+        Partido partidoActualizado = partidoRepository.save(partido);
+
+        return convertirAResponse(partidoActualizado);
+    }
 
 
 }

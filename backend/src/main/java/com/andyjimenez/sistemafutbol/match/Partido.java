@@ -58,6 +58,9 @@ public class Partido {
     @JoinColumn(name = "id_equipo_ganador_penales")
     private Equipo equipoGanadorPenales;
 
+    @Column(name = "reporte_cerrado", nullable = false)
+    private Boolean reporteCerrado = false;
+
 
 
     public Partido(){}
@@ -164,5 +167,13 @@ public class Partido {
 
     public void setEquipoGanadorPenales(Equipo equipoGanadorPenales) {
         this.equipoGanadorPenales = equipoGanadorPenales;
+    }
+
+    public Boolean getReporteCerrado() {
+        return reporteCerrado;
+    }
+
+    public void setReporteCerrado(Boolean reporteCerrado) {
+        this.reporteCerrado = reporteCerrado;
     }
 }

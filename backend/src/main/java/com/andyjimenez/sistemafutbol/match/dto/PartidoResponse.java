@@ -20,6 +20,7 @@ public class PartidoResponse {
     private Integer golesVisitante;
     private Boolean definidoPorPenales;
     private Long idEquipoGanadorPenales;
+    private Boolean reporteCerrado;
 
     public PartidoResponse(Long idPartido, Long idJornada,
                            Long idEquipoLocal, Long idEquipoVisitante,
@@ -30,7 +31,8 @@ public class PartidoResponse {
                            Integer golesLocal,
                            Integer golesVisitante,
                            Boolean definidoPorPenales,
-                           Long idEquipoGanadorPenales) {
+                           Long idEquipoGanadorPenales,
+                           Boolean reporteCerrado) {
         this.idPartido = idPartido;
         this.idJornada = idJornada;
         this.idEquipoLocal = idEquipoLocal;
@@ -44,6 +46,7 @@ public class PartidoResponse {
         this.golesVisitante = golesVisitante;
         this.definidoPorPenales = definidoPorPenales;
         this.idEquipoGanadorPenales = idEquipoGanadorPenales;
+        this.reporteCerrado = reporteCerrado;
     }
 
     public Long getIdPartido() {
@@ -96,5 +99,9 @@ public class PartidoResponse {
 
     public Long getIdEquipoGanadorPenales() {
         return idEquipoGanadorPenales;
+    }
+
+    public Boolean getReporteCerrado() {
+        return reporteCerrado;
     }
 }

@@ -2,9 +2,7 @@ package com.andyjimenez.sistemafutbol.gol;
 
 import com.andyjimenez.sistemafutbol.gol.dto.GolRequest;
 import com.andyjimenez.sistemafutbol.gol.dto.GolResponse;
-import com.andyjimenez.sistemafutbol.match.EquipoNoParticipaEnPartidoException;
-import com.andyjimenez.sistemafutbol.match.Partido;
-import com.andyjimenez.sistemafutbol.match.PartidoService;
+import com.andyjimenez.sistemafutbol.match.*;
 import com.andyjimenez.sistemafutbol.player.Jugador;
 import com.andyjimenez.sistemafutbol.player.JugadorNoPerteneceEquipoException;
 import com.andyjimenez.sistemafutbol.player.JugadorService;
@@ -36,7 +34,15 @@ public class GolService {
     }
 
     public GolResponse guardar(GolRequest request) {
-        Partido partido = partidoService.buscarPartidoPorId(request.getIdEquipo());
+
+        Partido partido = partidoService.buscarPartidoPorId(request.getIdPartido());
+
+        if (partido.getEstado() != EstadoPartido.JUGADO){
+            throw new EstadoPartidoInvalidoException(
+                    "solo se pueden registrar goles en un partido JUGADO"
+            );
+        }
+
         Jugador jugador = jugadorService.buscarJugadorPorId(request.getIdJugador());
         Equipo equipo = equipoService.buscarEquipoPorId(request.getIdEquipo());
 
@@ -61,6 +67,26 @@ public class GolService {
             throw new JugadorNoPerteneceEquipoException(
                     request.getIdJugador(),
                     request.getIdEquipo()
+            );
+        }
+
+        long golesRegistrados = golRepository
+                .countByPartido_IdPartidoAndEquipo_IdEquipo(
+                        partido.getIdPartido(),
+                        equipo.getIdEquipo()
+                );
+
+        int golesPermitidos;
+
+        if (partido.getEquipoLocal().getIdEquipo().equals(equipo.getIdEquipo())){
+            golesPermitidos = partido.getGolesLocal();
+        }else {
+            golesPermitidos = partido.getGolesVisitante();
+        }
+
+        if (golesRegistrados >= golesPermitidos){
+            throw new LimiteGolesPartidoException(
+                    "No se pueden registrar mas goles para este equipo ya que alcanzo el marcador final"
             );
         }
 

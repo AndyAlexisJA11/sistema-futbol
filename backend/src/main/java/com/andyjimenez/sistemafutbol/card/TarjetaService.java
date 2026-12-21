@@ -2,9 +2,7 @@ package com.andyjimenez.sistemafutbol.card;
 
 import com.andyjimenez.sistemafutbol.card.dto.TarjetaRequest;
 import com.andyjimenez.sistemafutbol.card.dto.TarjetaResponse;
-import com.andyjimenez.sistemafutbol.match.EquipoNoParticipaEnPartidoException;
-import com.andyjimenez.sistemafutbol.match.Partido;
-import com.andyjimenez.sistemafutbol.match.PartidoService;
+import com.andyjimenez.sistemafutbol.match.*;
 import com.andyjimenez.sistemafutbol.player.Jugador;
 import com.andyjimenez.sistemafutbol.player.JugadorNoPerteneceEquipoException;
 import com.andyjimenez.sistemafutbol.player.JugadorService;
@@ -46,6 +44,12 @@ public class TarjetaService {
 
         Partido partido =
                 partidoService.buscarPartidoPorId(request.getIdPartido());
+
+        if (partido.getEstado() != EstadoPartido.JUGADO){
+            throw new EstadoPartidoInvalidoException(
+                    "Solo se pueden registrar tarjetas en un partido JUGADO"
+            );
+        }
 
         Jugador jugador =
                 jugadorService.buscarJugadorPorId(request.getIdJugador());

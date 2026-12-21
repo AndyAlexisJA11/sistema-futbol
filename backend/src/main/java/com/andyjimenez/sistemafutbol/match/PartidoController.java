@@ -109,4 +109,10 @@ public class PartidoController {
         return partidoService.obtenerCampeon(idTorneo);
     }
 
+    @PutMapping("/{idPartido}/cerrar-reporte")
+    public PartidoResponse cerrarReporte(@PathVariable Long idPartido){
+
+        return partidoService.cerrarReporte(idPartido);
+    }
+
 }
