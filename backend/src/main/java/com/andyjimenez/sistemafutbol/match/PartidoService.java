@@ -9,6 +9,9 @@ import com.andyjimenez.sistemafutbol.matchday.Jornada;
 import com.andyjimenez.sistemafutbol.matchday.JornadaRepository;
 import com.andyjimenez.sistemafutbol.matchday.JornadaService;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneoRepository;
+import com.andyjimenez.sistemafutbol.report.ReaperturaReporte;
+import com.andyjimenez.sistemafutbol.report.ReaperturaReporteRepository;
+import com.andyjimenez.sistemafutbol.report.dto.ReaperturaReporteRequest;
 import com.andyjimenez.sistemafutbol.sancion.SancionService;
 import com.andyjimenez.sistemafutbol.standings.TablaPosicionesService;
 import com.andyjimenez.sistemafutbol.standings.dto.PosicionResponse;
@@ -36,6 +39,7 @@ public class PartidoService {
     private final JornadaRepository jornadaRepository;
     private final TorneoService torneoService;
     private final GolRepository golRepository;
+    private final ReaperturaReporteRepository reaperturaReporteRepository;
 
 
     public PartidoService(PartidoRepository partidoRepository,
@@ -47,7 +51,8 @@ public class PartidoService {
                           TablaPosicionesService tablaPosicionesService,
                           JornadaRepository jornadaRepository,
                           TorneoService torneoService,
-                          GolRepository golRepository) {
+                          GolRepository golRepository,
+                          ReaperturaReporteRepository reaperturaReporteRepository) {
         this.partidoRepository = partidoRepository;
         this.jornadaService = jornadaService;
         this.equipoService = equipoService;
@@ -58,6 +63,7 @@ public class PartidoService {
         this.jornadaRepository = jornadaRepository;
         this.torneoService = torneoService;
         this.golRepository = golRepository;
+        this.reaperturaReporteRepository = reaperturaReporteRepository;
     }
 
     public PartidoResponse guardar(PartidoRequest request){
@@ -165,6 +171,12 @@ public class PartidoService {
         if (partido.getEstado() != EstadoPartido.JUGADO) {
             throw new EstadoPartidoInvalidoException(
                     "Solo se puede corregir el resultado de un partido JUGADO"
+            );
+        }
+
+        if (Boolean.TRUE.equals(partido.getReporteCerrado())){
+            throw new EstadoPartidoInvalidoException(
+                    "No se puede corregir el resultado porque el reporte del partido ya esta cerrado"
             );
         }
 
@@ -816,6 +828,31 @@ public class PartidoService {
         }
 
         partido.setReporteCerrado(true);
+
+        Partido partidoActualizado = partidoRepository.save(partido);
+
+        return convertirAResponse(partidoActualizado);
+    }
+
+    @Transactional
+    public PartidoResponse reabrirReporte(Long idPartido, ReaperturaReporteRequest request){
+
+        Partido partido = buscarPartidoPorId(idPartido);
+
+        if (!Boolean.TRUE.equals(partido.getReporteCerrado())){
+            throw new EstadoPartidoInvalidoException(
+                    "El reporte del partido ya se encuentra abierto"
+            );
+        }
+
+        ReaperturaReporte reapertura = new ReaperturaReporte();
+        reapertura.setPartido(partido);
+        reapertura.setMotivo(request.getMotivo());
+        reapertura.setFechaReapertura(LocalDateTime.now());
+
+        reaperturaReporteRepository.save(reapertura);
+
+        partido.setReporteCerrado(false);
 
         Partido partidoActualizado = partidoRepository.save(partido);
 

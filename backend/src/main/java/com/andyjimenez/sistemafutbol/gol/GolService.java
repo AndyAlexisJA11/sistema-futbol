@@ -43,6 +43,12 @@ public class GolService {
             );
         }
 
+        if (Boolean.TRUE.equals(partido.getReporteCerrado())){
+            throw new EstadoPartidoInvalidoException(
+                    "No se pueden registrar goles porque el reporte ya esta cerrado"
+            );
+        }
+
         Jugador jugador = jugadorService.buscarJugadorPorId(request.getIdJugador());
         Equipo equipo = equipoService.buscarEquipoPorId(request.getIdEquipo());
 
@@ -108,6 +114,24 @@ public class GolService {
                 gol.getJugador().getIdJugador(),
                 gol.getEquipo().getIdEquipo()
         );
+    }
+
+    public void eliminarGol(Long idGol) {
+
+        Gol gol = golRepository.findById(idGol)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("El gol no existe")
+                );
+
+        Partido partido = gol.getPartido();
+
+        if (Boolean.TRUE.equals(partido.getReporteCerrado())) {
+            throw new EstadoPartidoInvalidoException(
+                    "No se puede eliminar un gol porque el reporte del partido está cerrado"
+            );
+        }
+
+        golRepository.delete(gol);
     }
 
 }

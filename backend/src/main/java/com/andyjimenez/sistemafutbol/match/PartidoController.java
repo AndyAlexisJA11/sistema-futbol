@@ -2,6 +2,7 @@ package com.andyjimenez.sistemafutbol.match;
 
 import com.andyjimenez.sistemafutbol.correction.dto.CorreccionResultadoRequest;
 import com.andyjimenez.sistemafutbol.match.dto.*;
+import com.andyjimenez.sistemafutbol.report.dto.ReaperturaReporteRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -113,6 +114,12 @@ public class PartidoController {
     public PartidoResponse cerrarReporte(@PathVariable Long idPartido){
 
         return partidoService.cerrarReporte(idPartido);
+    }
+
+    @PutMapping("/{idPartido}/reabrir-reporte")
+    public PartidoResponse reabrirReporte(@PathVariable Long idPartido, @Valid @RequestBody ReaperturaReporteRequest request){
+
+        return partidoService.reabrirReporte(idPartido, request);
     }
 
 }

@@ -51,6 +51,12 @@ public class TarjetaService {
             );
         }
 
+        if (Boolean.TRUE.equals(partido.getReporteCerrado())){
+            throw new EstadoPartidoInvalidoException(
+                    "No se pueden registrar tarjetas porque el reporte del partido ya esta cerrado"
+            );
+        }
+
         Jugador jugador =
                 jugadorService.buscarJugadorPorId(request.getIdJugador());
 
