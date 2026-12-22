@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface PartidoRepository extends JpaRepository<Partido, Long> {
 
@@ -51,6 +52,13 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
     List<Partido> findByJornada_Torneo_IdTorneoAndFase(
             Long idTorneo,
             FasePartido fase
+    );
+
+
+    Optional<Partido> findTopByJornada_Torneo_IdTorneoAndFaseAndEstadoOrderByJornada_NumeroDesc(
+            Long idTorneo,
+            FasePartido fase,
+            EstadoPartido estado
     );
 
 

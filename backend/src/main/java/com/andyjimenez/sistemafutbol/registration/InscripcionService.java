@@ -1,5 +1,9 @@
 package com.andyjimenez.sistemafutbol.registration;
 
+import com.andyjimenez.sistemafutbol.match.EstadoPartido;
+import com.andyjimenez.sistemafutbol.match.FasePartido;
+import com.andyjimenez.sistemafutbol.match.Partido;
+import com.andyjimenez.sistemafutbol.match.PartidoRepository;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneo;
 import com.andyjimenez.sistemafutbol.participation.ParticipacionTorneoRepository;
 import com.andyjimenez.sistemafutbol.player.Jugador;
@@ -15,6 +19,7 @@ import com.andyjimenez.sistemafutbol.tournament.TorneoService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class InscripcionService {
@@ -24,13 +29,20 @@ public class InscripcionService {
     private final EquipoService equipoService;
     private final TorneoService torneoService;
     private final ParticipacionTorneoRepository participacionTorneoRepository;
+    private final PartidoRepository partidoRepository;
 
-    public InscripcionService(InscripcionRepository inscripcionRepository, JugadorService jugadorService, EquipoService equipoService, TorneoService torneoService, ParticipacionTorneoRepository participacionTorneoRepository) {
+    public InscripcionService(InscripcionRepository inscripcionRepository,
+                              JugadorService jugadorService,
+                              EquipoService equipoService,
+                              TorneoService torneoService,
+                              ParticipacionTorneoRepository participacionTorneoRepository,
+                              PartidoRepository partidoRepository) {
         this.inscripcionRepository = inscripcionRepository;
         this.jugadorService = jugadorService;
         this.equipoService = equipoService;
         this.torneoService = torneoService;
         this.participacionTorneoRepository = participacionTorneoRepository;
+        this.partidoRepository = partidoRepository;
     }
 
     public InscripcionResponse guardar(InscripcionRequest request){
@@ -64,6 +76,27 @@ public class InscripcionService {
         Jugador jugador = jugadorService.buscarJugadorPorId(request.getIdJugador());
         Equipo equipo = equipoService.buscarEquipoPorId(request.getIdEquipo());
         Torneo torneo = torneoService.buscarTorneoPorId(request.getIdTorneo());
+
+        Optional<Partido> ultimoPartidoJugado =
+                partidoRepository.findTopByJornada_Torneo_IdTorneoAndFaseAndEstadoOrderByJornada_NumeroDesc(
+                        torneo.getIdTorneo(),
+                        FasePartido.FASE_REGULAR,
+                        EstadoPartido.JUGADO
+                );
+
+        if (ultimoPartidoJugado.isPresent()){
+
+            Integer jornadaActual =
+                    ultimoPartidoJugado.get().getJornada().getNumero();
+
+            if (jornadaActual > torneo.getJornadaLimiteInscripcion()){
+                throw new InscripcionFueraDePlazoException(
+                        jornadaActual,
+                        torneo.getJornadaLimiteInscripcion()
+                );
+            }
+        }
+
 
         Inscripcion inscripcion = new Inscripcion();
 
