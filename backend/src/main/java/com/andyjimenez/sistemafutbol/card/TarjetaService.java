@@ -117,6 +117,7 @@ public class TarjetaService {
                     jugador,
                     partido.getJornada().getTorneo(),
                     partido,
+                    tarjetaGuardada,
                     2,
                     "Roja directa"
             );
@@ -127,6 +128,7 @@ public class TarjetaService {
                     jugador,
                     partido.getJornada().getTorneo(),
                     partido,
+                    tarjetaGuardada,
                     1,
                     "Doble amarilla"
             );
@@ -145,6 +147,7 @@ public class TarjetaService {
                         jugador,
                         partido.getJornada().getTorneo(),
                         partido,
+                        tarjetaGuardada,
                         1,
                         "Acumulacion de " + totalAmarillas + " tarjetas amarrillas"
                 );
@@ -177,6 +180,8 @@ public class TarjetaService {
                     "No se puede eliminar una tarjeta porque el reporte del partido esta cerrado"
             );
         }
+
+        sancionService.anularSancionPorTarjeta(tarjeta.getIdTarjeta());
 
         tarjetaRepository.delete(tarjeta);
     }

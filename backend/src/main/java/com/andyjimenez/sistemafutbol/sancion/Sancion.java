@@ -1,5 +1,6 @@
 package com.andyjimenez.sistemafutbol.sancion;
 
+import com.andyjimenez.sistemafutbol.card.Tarjeta;
 import com.andyjimenez.sistemafutbol.match.Partido;
 import com.andyjimenez.sistemafutbol.player.Jugador;
 import com.andyjimenez.sistemafutbol.tournament.Torneo;
@@ -25,6 +26,10 @@ public class Sancion {
     @ManyToOne
     @JoinColumn(name = "id_partido_origen")
     private Partido partidoOrigen;
+
+    @ManyToOne
+    @JoinColumn(name = "id_tarjeta_origen")
+    private Tarjeta tarjetaOrigen;
 
     @Column(name = "partidos_suspension", nullable = false)
     private Integer partidosSuspension;
@@ -73,6 +78,14 @@ public class Sancion {
 
     public void setPartidoOrigen(Partido partidoOrigen) {
         this.partidoOrigen = partidoOrigen;
+    }
+
+    public Tarjeta getTarjetaOrigen() {
+        return tarjetaOrigen;
+    }
+
+    public void setTarjetaOrigen(Tarjeta tarjetaOrigen) {
+        this.tarjetaOrigen = tarjetaOrigen;
     }
 
     public Integer getPartidosSuspension() {

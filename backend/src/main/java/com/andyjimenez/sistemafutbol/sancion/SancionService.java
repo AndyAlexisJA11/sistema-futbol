@@ -1,5 +1,6 @@
 package com.andyjimenez.sistemafutbol.sancion;
 
+import com.andyjimenez.sistemafutbol.card.Tarjeta;
 import com.andyjimenez.sistemafutbol.match.Partido;
 import com.andyjimenez.sistemafutbol.player.Jugador;
 import com.andyjimenez.sistemafutbol.player.JugadorService;
@@ -73,6 +74,7 @@ public class SancionService {
     public Sancion crearSancionAutomatica(Jugador jugador,
                                           Torneo torneo,
                                           Partido partidoOrigen,
+                                          Tarjeta tarjetaOrigen,
                                           Integer partidosSuspension,
                                           String motivo){
         Sancion sancion = new Sancion();
@@ -80,6 +82,7 @@ public class SancionService {
         sancion.setJugador(jugador);
         sancion.setTorneo(torneo);
         sancion.setPartidoOrigen(partidoOrigen);
+        sancion.setTarjetaOrigen(tarjetaOrigen);
         sancion.setPartidosSuspension(partidosSuspension);
         sancion.setPartidosPendientes(partidosSuspension);
         sancion.setMotivo(motivo);
@@ -193,5 +196,24 @@ public class SancionService {
         }
 
 
+    }
+
+    public void anularSancionPorTarjeta(Long idTarjeta) {
+
+        Optional<Sancion> sancionOptional =
+                sancionRepository.findByTarjetaOrigen_IdTarjeta(idTarjeta);
+
+        if (sancionOptional.isEmpty()) {
+            return;
+        }
+
+        Sancion sancion = sancionOptional.get();
+
+        sancion.setEstado(EstadoSancion.ANULADA);
+
+
+        sancion.setTarjetaOrigen(null);
+
+        sancionRepository.save(sancion);
     }
 }
