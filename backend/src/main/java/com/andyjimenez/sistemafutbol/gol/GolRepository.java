@@ -19,6 +19,7 @@ public interface GolRepository extends JpaRepository<Gol, Long> {
         )
         FROM Gol g
         WHERE g.partido.jornada.torneo.idTorneo = :idTorneo
+                AND g.partido.fase = com.andyjimenez.sistemafutbol.match.FasePartido.FASE_REGULAR
         GROUP BY
             g.jugador.idJugador,
             g.jugador.nombreCompleto,
