@@ -50,6 +50,15 @@ public class TorneoService {
         torneo.setCantidadVueltas(request.getCantidadVueltas());
         torneo.setEstado(request.getEstado());
         torneo.setJornadaLimiteInscripcion(request.getJornadaLimiteInscripcion());
+
+        if (torneo.getJornadaLimiteInscripcion() > torneo.calcularCantidadJornadas()){
+
+            throw new IllegalArgumentException(
+                    "La jornada limite de inscripcion no puede ser mayor que la cantidad de jornadas del torneo"
+            );
+        }
+
+
         torneo.setTemporada(temporada);
 
         Torneo torneoGuardado = torneoRepository.save(torneo);
@@ -92,6 +101,15 @@ public class TorneoService {
         torneoExistente.setCantidadVueltas(request.getCantidadVueltas());
         torneoExistente.setEstado(request.getEstado());
         torneoExistente.setJornadaLimiteInscripcion(request.getJornadaLimiteInscripcion());
+
+        if (torneoExistente.getJornadaLimiteInscripcion() > torneoExistente.calcularCantidadJornadas()){
+
+            throw new IllegalArgumentException(
+                    "La jornada limite de inscripcion no puede ser mayor que la cantidad de jornadas del torneo"
+            );
+        }
+
+
         torneoExistente.setTemporada(temporada);
 
         Torneo torneoActualizado = torneoRepository.save(torneoExistente);
