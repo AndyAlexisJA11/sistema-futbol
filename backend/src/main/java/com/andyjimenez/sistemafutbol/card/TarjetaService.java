@@ -163,4 +163,21 @@ public class TarjetaService {
                 tarjeta.getTipo()
         );
     }
+
+    public void eliminarTarjeta(Long idTarjeta){
+
+        Tarjeta tarjeta = tarjetaRepository.findById(idTarjeta)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("La tarjeta no existe"));
+
+        Partido partido = tarjeta.getPartido();
+
+        if (Boolean.TRUE.equals(partido.getReporteCerrado())){
+            throw new EstadoPartidoInvalidoException(
+                    "No se puede eliminar una tarjeta porque el reporte del partido esta cerrado"
+            );
+        }
+
+        tarjetaRepository.delete(tarjeta);
+    }
 }
