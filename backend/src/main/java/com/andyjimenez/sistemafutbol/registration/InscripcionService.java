@@ -174,7 +174,7 @@ public class InscripcionService {
 
         if (inscripcion.getEstado() != EstadoInscripcion.ENVIADA){
             throw new EstadoInscripcionInvalidoException(
-                    "Solo se puede rechazar una inscripcion en estado ENVIDA"
+                    "Solo se puede rechazar una inscripcion en estado ENVIADA"
             );
         }
 
