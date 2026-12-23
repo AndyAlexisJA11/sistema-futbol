@@ -5,7 +5,11 @@ import java.util.Optional;
 
 public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> {
 
-    boolean existsByJugador_IdJugadorAndTorneo_IdTorneo(Long idJugador, Long idTorneo);
+    boolean existsByJugador_IdJugadorAndTorneo_IdTorneoAndEstadoNot(
+            Long idJugador,
+            Long idTorneo,
+            EstadoInscripcion estado
+    );
 
     long countByEquipo_IdEquipoAndTorneo_IdTorneo(
             Long idEquipo,

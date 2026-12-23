@@ -47,7 +47,7 @@ public class InscripcionService {
 
     public InscripcionResponse guardar(InscripcionRequest request){
 
-        if (inscripcionRepository.existsByJugador_IdJugadorAndTorneo_IdTorneo(request.getIdJugador(), request.getIdTorneo())){
+        if (inscripcionRepository.existsByJugador_IdJugadorAndTorneo_IdTorneoAndEstadoNot(request.getIdJugador(), request.getIdTorneo(), EstadoInscripcion.RECHAZADA)){
             throw new InscripcionDuplicadaException(request.getIdJugador(), request.getIdTorneo());
         }
 

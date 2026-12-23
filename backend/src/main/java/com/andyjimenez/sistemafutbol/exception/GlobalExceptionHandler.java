@@ -3,6 +3,7 @@ package com.andyjimenez.sistemafutbol.exception;
 import com.andyjimenez.sistemafutbol.gol.LimiteGolesPartidoException;
 import com.andyjimenez.sistemafutbol.match.FaseFinalNoDisponibleException;
 import com.andyjimenez.sistemafutbol.match.ProgramacionPartidoException;
+import com.andyjimenez.sistemafutbol.registration.InscripcionFueraDePlazoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,6 +33,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> manejarLimiteGolesPartido(
             LimiteGolesPartidoException ex
     ){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InscripcionFueraDePlazoException.class)
+    public ResponseEntity<String> manejarInscripcionFueraDePlazo(
+            InscripcionFueraDePlazoException ex) {
+
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
