@@ -14,6 +14,8 @@ import com.andyjimenez.sistemafutbol.registration.dto.InscripcionResponse;
 import com.andyjimenez.sistemafutbol.team.Equipo;
 import com.andyjimenez.sistemafutbol.team.EquipoNoEncontradoException;
 import com.andyjimenez.sistemafutbol.team.EquipoService;
+import com.andyjimenez.sistemafutbol.tournament.EstadoTorneo;
+import com.andyjimenez.sistemafutbol.tournament.EstadoTorneoInvalidoException;
 import com.andyjimenez.sistemafutbol.tournament.Torneo;
 import com.andyjimenez.sistemafutbol.tournament.TorneoService;
 import org.springframework.stereotype.Service;
@@ -76,6 +78,12 @@ public class InscripcionService {
         Jugador jugador = jugadorService.buscarJugadorPorId(request.getIdJugador());
         Equipo equipo = equipoService.buscarEquipoPorId(request.getIdEquipo());
         Torneo torneo = torneoService.buscarTorneoPorId(request.getIdTorneo());
+
+        if (torneo.getEstado() == EstadoTorneo.FINALIZADO){
+            throw new EstadoTorneoInvalidoException(
+                    "No se permiten inscripciones en un torneo finalizado"
+            );
+        }
 
         Optional<Partido> ultimoPartidoJugado =
                 partidoRepository.findTopByJornada_Torneo_IdTorneoAndFaseAndEstadoOrderByJornada_NumeroDesc(
