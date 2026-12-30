@@ -4,7 +4,12 @@ import com.andyjimenez.sistemafutbol.exception.dto.ErrorResponse;
 import com.andyjimenez.sistemafutbol.gol.LimiteGolesPartidoException;
 import com.andyjimenez.sistemafutbol.match.FaseFinalNoDisponibleException;
 import com.andyjimenez.sistemafutbol.match.ProgramacionPartidoException;
+import com.andyjimenez.sistemafutbol.player.JugadorDuplicadoException;
+import com.andyjimenez.sistemafutbol.player.JugadorNoEncontradoException;
+import com.andyjimenez.sistemafutbol.player.JugadorNoPerteneceEquipoException;
 import com.andyjimenez.sistemafutbol.registration.*;
+import com.andyjimenez.sistemafutbol.team.EquipoDuplicadoException;
+import com.andyjimenez.sistemafutbol.team.EquipoNoEncontradoException;
 import com.andyjimenez.sistemafutbol.tournament.EstadoTorneoInvalidoException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -154,6 +159,66 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(status)
                 .body(error);
+    }
+
+    @ExceptionHandler(EquipoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> manejarEquipoNoEncontrado(
+            EquipoNoEncontradoException ex,
+            HttpServletRequest request) {
+
+        return construirRespuestaError(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(EquipoDuplicadoException.class)
+    public ResponseEntity<ErrorResponse> manejarEquipoDuplicado(
+            EquipoDuplicadoException ex,
+            HttpServletRequest request) {
+
+        return construirRespuestaError(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(JugadorNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> manejarJugadorNoEncontrado(
+            JugadorNoEncontradoException ex,
+            HttpServletRequest request) {
+
+        return construirRespuestaError(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(JugadorDuplicadoException.class)
+    public ResponseEntity<ErrorResponse> manejarJugadorDuplicado(
+            JugadorDuplicadoException ex,
+            HttpServletRequest request) {
+
+        return construirRespuestaError(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(JugadorNoPerteneceEquipoException.class)
+    public ResponseEntity<ErrorResponse> manejarJugadorNoPerteneceEquipo(
+            JugadorNoPerteneceEquipoException ex,
+            HttpServletRequest request) {
+
+        return construirRespuestaError(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request
+        );
     }
 
 }
